@@ -68,8 +68,8 @@ export function useCanvas(canvasRef) {
       canvas.removeEventListener("touchmove",  onMove)
       canvas.removeEventListener("touchend",   onEnd)
     }
-  }) // No dependency array — re-runs every render, bails if canvas not ready.
-     // This ensures listeners attach the moment the canvas mounts.
+  }, []) // Attach once on mount. canvasRef is a mutable ref, not reactive —
+         // [] is safe because char is always defined on first render.
 
   const clear = useCallback(() => {
     const canvas = canvasRef.current
