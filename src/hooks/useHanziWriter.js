@@ -25,6 +25,11 @@ export function useHanziWriter(containerRef, character) {
         outlineColor: "#E8E6E1",
         strokeAnimationSpeed: 0.8,
         delayBetweenStrokes: 400,
+        onLoadCharDataError: () => {
+          if (containerRef.current) {
+             containerRef.current.innerHTML = `<div style="color:#AAAAAA;font-size:13px;padding:20px;text-align:center;">Could not load stroke data. Check your connection.</div>`
+          }
+        }
       }
     )
 
