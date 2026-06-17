@@ -42,7 +42,12 @@ export function useHanziWriter(containerRef, character, size = 260) {
   }, [character, size])
 
   const replay = () => writerRef.current?.animateCharacter()
-  const getStrokes = () => writerRef.current?._character?.strokes || []
+
+  // Returns each stroke as its median: [[x,y], ...] in 0-900 space, Y=0 at bottom
+  const getStrokes = () => {
+    const strokes = writerRef.current?._character?.strokes || []
+    return strokes.map(s => s.medians || [])
+  }
 
   return { replay, getStrokes }
 }

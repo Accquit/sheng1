@@ -1,27 +1,37 @@
 import { useRef, useEffect } from "react"
 import { useStrokeCompare } from "../hooks/useStrokeCompare"
-import { parseHanziStroke } from "../utils/strokeMatch"
+import { mediansToPoints } from "../utils/strokeMatch"
 
-// Overlay canvas fits inside the 280px right panel with padding
-const OVERLAY = 220
+const OVERLAY = 220 // px — fits in the 280px right column with padding
 
-export default function FeedbackPanel({ attempt, char }) {
+export default function FeedbackPanel({ attempt }) {
   const result     = useStrokeCompare(attempt)
   const overlayRef = useRef(null)
 
   useEffect(() => {
-    if (!result || !overlayRef.current) return
+    if (!overlayRef.current) return
     const ctx = overlayRef.current.getContext("2d")
     ctx.clearRect(0, 0, OVERLAY, OVERLAY)
 
-    const correctPaths = attempt.correctStrokes.map(s =>
-      parseHanziStroke(typeof s === "string" ? s : s?.path, OVERLAY)
+    if (!result || !attempt) return
+
+    const canvasSize = attempt.canvasSize || 260
+
+    // Convert medians → screen points, then scale to the overlay canvas
+    const correctPaths = attempt.correctStrokes.map(medians =>
+      mediansToPoints(medians, OVERLAY)
     )
 
-    // layer 1: correct strokes (black)
+    // Scale user strokes from drawing canvas size → overlay size
+    const scale = OVERLAY / canvasSize
+    const userPaths = attempt.userStrokes.map(stroke =>
+      stroke.map(p => ({ x: p.x * scale, y: p.y * scale }))
+    )
+
+    // Layer 1: correct strokes — black
     drawStrokes(ctx, correctPaths, "#1A1A1A", 1.0, 2)
-    // layer 2: user strokes (red, 70% opacity)
-    drawStrokes(ctx, attempt.userStrokes, "#C0392B", 0.7, 2, OVERLAY)
+    // Layer 2: user strokes — red at 70% opacity
+    drawStrokes(ctx, userPaths, "#C0392B", 0.7, 2)
   }, [result])
 
   if (!attempt) return (
@@ -36,7 +46,7 @@ export default function FeedbackPanel({ attempt, char }) {
 
   return (
     <div style={{ padding: "var(--s4)", display: "flex", flexDirection: "column", gap: "var(--s3)" }}>
-      <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: "var(--s1)" }}>Comparison</div>
+      <div style={{ fontSize: 11, color: "var(--text-3)" }}>Comparison</div>
 
       <canvas
         ref={overlayRef}
@@ -46,25 +56,31 @@ export default function FeedbackPanel({ attempt, char }) {
           borderRadius: "var(--r-sm)",
           display: "block",
           background: "var(--canvas-bg)",
-          width: "100%",
-          maxWidth: OVERLAY,
+          width: OVERLAY,
+          height: OVERLAY,
         }}
       />
 
-      <div style={{ marginTop: "var(--s2)" }}>
+      <div>
         <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: "var(--s2)" }}>
           Per stroke
         </div>
         {result?.strokes?.map((s, i) => (
           <StrokeRow key={i} index={i + 1} result={s} />
         ))}
+        {result && !result.countOk && (
+          <div style={{ fontSize: 11, color: "var(--text-3)", marginTop: "var(--s2)" }}>
+            Expected {attempt.correctStrokes.length} stroke{attempt.correctStrokes.length !== 1 ? "s" : ""},
+            got {attempt.userStrokes.length}.
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
 function StrokeRow({ index, result }) {
-  const ok = result.score > 0.65
+  const ok = result.score > 0.55
   return (
     <div style={{
       display: "flex", alignItems: "center", gap: "var(--s2)",
@@ -87,22 +103,16 @@ function StrokeRow({ index, result }) {
   )
 }
 
-function drawStrokes(ctx, paths, color, alpha, width, canvasSize) {
-  // If paths are raw user strokes (arrays of {x,y}), scale them to OVERLAY
+function drawStrokes(ctx, paths, color, alpha, width) {
   ctx.globalAlpha = alpha
   ctx.strokeStyle = color
   ctx.lineWidth   = width
   ctx.lineCap     = "round"
   ctx.lineJoin    = "round"
-  const scale = canvasSize ? OVERLAY / canvasSize : 1
   paths.forEach(pts => {
-    if (!pts || pts.length === 0) return
+    if (!pts?.length) return
     ctx.beginPath()
-    pts.forEach((p, i) => {
-      const x = p.x * scale
-      const y = p.y * scale
-      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)
-    })
+    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y))
     ctx.stroke()
   })
   ctx.globalAlpha = 1
