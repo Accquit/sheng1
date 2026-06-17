@@ -27,6 +27,7 @@ export function resample(points, n = 32) {
 
 // Direction vector of a stroke (start to end, normalized)
 export function strokeDirection(points) {
+  if (!points || points.length === 0) return {x:0, y:0}
   const s = points[0], e = points[points.length-1]
   const d = dist(s, e)
   if (d < 0.001) return {x:0,y:0}

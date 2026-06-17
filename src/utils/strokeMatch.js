@@ -3,16 +3,27 @@ import { resample, strokeDirection, dist } from "./geometry"
 // Convert HanziWriter stroke path data to {x,y} point arrays
 // HanziWriter strokes are SVG path strings — parse the M and L commands
 export function parseHanziStroke(pathStr, canvasSize = 360) {
+  if (!pathStr) return []
+  const str = String(pathStr)
   const scale = canvasSize / 1024 // HanziWriter uses 1024 unit space
-  const cmds = pathStr.match(/[ML][^ML]*/g) || []
-  return cmds.map(cmd => {
-    const [x, y] = cmd.slice(1).trim().split(/[,\s]+/).map(Number)
-    return { x: x * scale, y: canvasSize - y * scale } // flip Y axis
-  })
+  const numbers = str.match(/-?\d+(\.\d+)?/g) || []
+  const points = []
+  for (let i = 0; i < numbers.length; i += 2) {
+    if (numbers[i] !== undefined && numbers[i+1] !== undefined) {
+      points.push({
+        x: Number(numbers[i]) * scale,
+        y: canvasSize - Number(numbers[i+1]) * scale // flip Y axis
+      })
+    }
+  }
+  return points
 }
 
 // Score a single user stroke against correct stroke (0-1)
 export function scoreStroke(userStroke, correctStroke, canvasSize = 360) {
+  if (!userStroke || userStroke.length === 0 || !correctStroke || correctStroke.length === 0) {
+    return { position: 0, direction: 0, reversed: false, score: 0 }
+  }
   const u = resample(userStroke, 32)
   const c = resample(correctStroke, 32)
 

@@ -6,7 +6,7 @@ export function useStrokeCompare(attempt) {
 
   useEffect(() => {
     if (!attempt) return setResult(null)
-    const correct = attempt.correctStrokes.map(s => parseHanziStroke(s.path, 360))
+    const correct = attempt.correctStrokes.map(s => parseHanziStroke(typeof s === 'string' ? s : s?.path, 360))
     setResult(scoreAttempt(attempt.userStrokes, correct, 360))
   }, [attempt])
 

@@ -13,7 +13,7 @@ export default function FeedbackPanel({ attempt, char }) {
     const ctx = overlayRef.current.getContext("2d")
     ctx.clearRect(0, 0, SIZE, SIZE)
 
-    const correctPaths = attempt.correctStrokes.map(s => parseHanziStroke(s.path, SIZE))
+    const correctPaths = attempt.correctStrokes.map(s => parseHanziStroke(typeof s === 'string' ? s : s?.path, SIZE))
 
     // layer 1: correct strokes (black)
     drawStrokes(ctx, correctPaths, "#1A1A1A", 1.0, 2.5)
@@ -36,7 +36,7 @@ export default function FeedbackPanel({ attempt, char }) {
         display:"block",
         marginBottom:"var(--s4)"
       }} />
-      {result?.strokes.map((s, i) => (
+      {result?.strokes?.map((s, i) => (
         <StrokeRow key={i} index={i+1} result={s} />
       ))}
     </div>
