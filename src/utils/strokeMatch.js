@@ -66,7 +66,9 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
     position:  posSc,
     direction: dirSc,
     reversed:  dot < -0.4,
-    score:     posSc * 0.6 + dirSc * 0.4,
+    // Direction weighted higher — that's what beginners get wrong.
+    // Shape accuracy is secondary once direction is correct.
+    score:     posSc * 0.4 + dirSc * 0.6,
   }
 }
 

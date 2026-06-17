@@ -82,7 +82,7 @@ export default function FeedbackPanel({ attempt }) {
 }
 
 function StrokeRow({ index, result }) {
-  const ok = result.score > 0.55
+  const ok = result.score > 0.60
   return (
     <div style={{
       display: "flex", alignItems: "center", gap: "var(--s2)",
