@@ -14,12 +14,11 @@ export function mediansToPoints(points, canvasSize = 260) {
   const scale   = inner / 900
 
   return points.map(p => {
-    // handle both [[x,y],...] and [{x,y},...] formats
     const x = Array.isArray(p) ? p[0] : p.x
     const y = Array.isArray(p) ? p[1] : p.y
     return {
       x: padding + x * scale,
-      y: padding + y * scale, // no Y-flip — already screen orientation
+      y: padding + (900 - y) * scale, // flip Y: HanziWriter renders Y=0 at bottom
     }
   })
 }
