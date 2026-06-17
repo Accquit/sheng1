@@ -1,0 +1,1 @@
+export default function FeedbackPanel() { return <div>Feedback</div> }

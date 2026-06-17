@@ -1,0 +1,1 @@
+export default function PracticeCanvas() { return <div>Canvas</div> }

@@ -1,0 +1,30 @@
+:root {
+  --bg: #F7F6F3;
+  --surface: #FFFFFF;
+  --border: #E8E6E1;
+  --text-1: #1A1A1A;
+  --text-2: #6B6B6B;
+  --text-3: #AAAAAA;
+  --accent: #1A1A1A;
+  --stroke-correct: #1A1A1A;
+  --stroke-user: #C0392B;
+  --stroke-overlap: #27AE60;
+  --canvas-bg: #FDFCF9;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-zh: "Noto Serif SC", serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+}
