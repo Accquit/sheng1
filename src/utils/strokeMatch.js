@@ -24,6 +24,17 @@ export function mediansToPoints(points, canvasSize = 260) {
 }
 
 /**
+ * Translate a stroke so its centroid sits at (0,0).
+ * This makes position scoring independent of where on the canvas
+ * the user placed their stroke — only shape and direction matter.
+ */
+function centerStroke(points) {
+  const cx = points.reduce((s, p) => s + p.x, 0) / points.length
+  const cy = points.reduce((s, p) => s + p.y, 0) / points.length
+  return points.map(p => ({ x: p.x - cx, y: p.y - cy }))
+}
+
+/**
  * Score a single user stroke against the reference median.
  * Both are arrays of {x, y} in the same screen-space.
  * Returns { position, direction, reversed, score } all 0–1.
@@ -36,8 +47,13 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   const u = resample(userStroke,   32)
   const c = resample(correctPoints, 32)
 
-  // Position score: average point-to-point distance, normalised
-  const avgDist = u.reduce((sum, p, i) => sum + dist(p, c[i]), 0) / 32
+  // Center both strokes before comparing shape — removes placement bias.
+  // A stroke drawn in the correct shape but wrong canvas position still scores well.
+  const uC = centerStroke(u)
+  const cC = centerStroke(c)
+
+  // Position score: average point-to-point distance on centered strokes, normalised
+  const avgDist = uC.reduce((sum, p, i) => sum + dist(p, cC[i]), 0) / 32
   const posSc   = Math.max(0, 1 - avgDist / (canvasSize * 0.20))
 
   // Direction score: cosine similarity of overall stroke direction
