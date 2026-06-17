@@ -26,7 +26,7 @@ export default function PracticeCanvas({ char, onSubmit }) {
   }, [])
 
   const { replay, getStrokes } = useHanziWriter(hwRef, char?.char, SIZE)
-  const { strokes, clear }     = useCanvas(canvasRef)
+  const { strokesRef, clear }  = useCanvas(canvasRef)
 
   // fade + reset on character change
   useEffect(() => {
@@ -63,10 +63,13 @@ export default function PracticeCanvas({ char, onSubmit }) {
   }, [SIZE, char])
 
   const handleSubmit = () => {
-    if (strokes.length === 0) return
+    const currentStrokes = strokesRef.current
+    if (currentStrokes.length === 0) return
+    
     const correct = getStrokes()
     if (!correct || correct.length === 0) return
-    onSubmit({ userStrokes: strokes, correctStrokes: correct, char, canvasSize: SIZE })
+    
+    onSubmit({ userStrokes: currentStrokes, correctStrokes: correct, char, canvasSize: SIZE })
   }
 
   if (!char) return null

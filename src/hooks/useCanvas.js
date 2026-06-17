@@ -4,6 +4,7 @@ export function useCanvas(canvasRef) {
   const drawing = useRef(false)
   const current = useRef([])       // points of current stroke in progress
   const [strokes, setStrokes] = useState([]) // all completed strokes
+  const strokesRef = useRef([])    // ref to bypass stale closures in handlers
 
   useEffect(() => {
     // canvasRef.current may be null on first render if the canvas hasn't
@@ -46,7 +47,9 @@ export function useCanvas(canvasRef) {
       if (!drawing.current) return
       drawing.current = false
       if (current.current.length > 1) {           // ignore single-point taps
-        setStrokes(s => [...s, [...current.current]])
+        const newStrokes = [...strokesRef.current, [...current.current]]
+        strokesRef.current = newStrokes
+        setStrokes(newStrokes)
       }
       current.current = []
     }
@@ -76,8 +79,9 @@ export function useCanvas(canvasRef) {
     if (canvas) {
       canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height)
     }
+    strokesRef.current = []
     setStrokes([])
   }, [])
 
-  return { strokes, clear }
+  return { strokes, strokesRef, clear }
 }
