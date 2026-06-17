@@ -24,14 +24,24 @@ export function mediansToPoints(points, canvasSize = 260) {
 }
 
 /**
- * Translate a stroke so its centroid sits at (0,0).
- * This makes position scoring independent of where on the canvas
- * the user placed their stroke — only shape and direction matter.
+ * Center and scale a stroke to a unit bounding box.
+ * - Centering removes placement bias (where on canvas the user drew).
+ * - Scaling removes size bias (a small correct stroke vs a large correct stroke).
+ * After normalization, avgDist is in [-1, 1] space so tolerance is canvas-independent.
  */
-function centerStroke(points) {
+function normalizeStroke(points) {
+  // Center
   const cx = points.reduce((s, p) => s + p.x, 0) / points.length
   const cy = points.reduce((s, p) => s + p.y, 0) / points.length
-  return points.map(p => ({ x: p.x - cx, y: p.y - cy }))
+  const centered = points.map(p => ({ x: p.x - cx, y: p.y - cy }))
+
+  // Scale to unit bounding box
+  const maxExtent = Math.max(
+    ...centered.map(p => Math.abs(p.x)),
+    ...centered.map(p => Math.abs(p.y))
+  )
+  if (maxExtent === 0) return centered
+  return centered.map(p => ({ x: p.x / maxExtent, y: p.y / maxExtent }))
 }
 
 /**
@@ -47,14 +57,14 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   const u = resample(userStroke,   32)
   const c = resample(correctPoints, 32)
 
-  // Center both strokes before comparing shape — removes placement bias.
-  // A stroke drawn in the correct shape but wrong canvas position still scores well.
-  const uC = centerStroke(u)
-  const cC = centerStroke(c)
+  // Normalize both strokes (center + scale to unit bounding box).
+  // This removes both placement and size bias — only shape matters.
+  const uN = normalizeStroke(u)
+  const cN = normalizeStroke(c)
 
-  // Position score: average point-to-point distance on centered strokes, normalised
-  const avgDist = uC.reduce((sum, p, i) => sum + dist(p, cC[i]), 0) / 32
-  const posSc   = Math.max(0, 1 - avgDist / (canvasSize * 0.20))
+  // Position score: avgDist in normalized [-1,1] space; tolerance is 0.3
+  const avgDist = uN.reduce((sum, p, i) => sum + dist(p, cN[i]), 0) / 32
+  const posSc   = Math.max(0, 1 - avgDist / 0.3)
 
   // Direction score: cosine similarity of overall stroke direction
   const du  = strokeDirection(u)
