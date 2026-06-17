@@ -1,24 +1,27 @@
 import { resample, strokeDirection, dist } from "./geometry"
 
 /**
- * Convert a HanziWriter median array to screen-space {x,y} points.
+ * Convert HanziWriter stroke.points ([{x,y},...] or [[x,y],...]) in 0–900 space
+ * to pixel-space {x,y} points on a canvas of `canvasSize` px.
  *
- * HanziWriter medians: [[x, y], ...] in 0–900 space, Y=0 at BOTTOM.
- * canvasSize: pixel width/height of the drawing canvas.
- *
- * HanziWriter also adds a small padding inside the canvas. We replicate
- * that padding offset so medians align with what's drawn on screen.
+ * stroke.points are already in screen orientation (Y=0 at top) — no flip needed.
+ * HanziWriter renders with a small padding; we replicate it so points align.
  */
-export function mediansToPoints(medians, canvasSize = 260) {
-  if (!medians || medians.length === 0) return []
+export function mediansToPoints(points, canvasSize = 260) {
+  if (!points?.length) return []
   const padding = Math.floor(canvasSize * 0.06)
   const inner   = canvasSize - padding * 2
   const scale   = inner / 900
 
-  return medians.map(([x, y]) => ({
-    x: padding + x * scale,
-    y: padding + (900 - y) * scale, // flip Y: HW origin is bottom-left
-  }))
+  return points.map(p => {
+    // handle both [[x,y],...] and [{x,y},...] formats
+    const x = Array.isArray(p) ? p[0] : p.x
+    const y = Array.isArray(p) ? p[1] : p.y
+    return {
+      x: padding + x * scale,
+      y: padding + y * scale, // no Y-flip — already screen orientation
+    }
+  })
 }
 
 /**
