@@ -32,7 +32,7 @@ export default function FeedbackPanel({ attempt }) {
     drawStrokes(ctx, correctPaths, "#1A1A1A", 1.0, 2)
     // Layer 2: user strokes — red at 70% opacity
     drawStrokes(ctx, userPaths, "#C0392B", 0.7, 2)
-  }, [result])
+  }, [result, attempt])
 
   if (!attempt) return (
     <div style={{
