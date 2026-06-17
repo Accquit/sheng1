@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react"
 import HanziWriter from "hanzi-writer"
 
-export function useHanziWriter(containerRef, character) {
+export function useHanziWriter(containerRef, character, size = 260) {
   const writerRef = useRef(null)
 
   useEffect(() => {
@@ -16,9 +16,9 @@ export function useHanziWriter(containerRef, character) {
       containerRef.current,
       character,
       {
-        width: 340,
-        height: 340,
-        padding: 20,
+        width: size,
+        height: size,
+        padding: Math.floor(size * 0.06),
         showCharacter: false, // hide static char — only show animation
         showOutline: true,    // faint outline guide
         strokeColor: "#1A1A1A",
@@ -39,7 +39,7 @@ export function useHanziWriter(containerRef, character) {
     return () => {
       containerRef.current && (containerRef.current.innerHTML = "")
     }
-  }, [character])
+  }, [character, size])
 
   const replay = () => writerRef.current?.animateCharacter()
   const getStrokes = () => writerRef.current?._character?.strokes || []

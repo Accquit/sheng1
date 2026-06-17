@@ -6,8 +6,10 @@ export function useStrokeCompare(attempt) {
 
   useEffect(() => {
     if (!attempt) return setResult(null)
-    const correct = attempt.correctStrokes.map(s => parseHanziStroke(typeof s === 'string' ? s : s?.path, 360))
-    setResult(scoreAttempt(attempt.userStrokes, correct, 360))
+    // canvasSize is passed through the attempt object from PracticeCanvas
+    const size = attempt.canvasSize || 260
+    const correct = attempt.correctStrokes.map(s => parseHanziStroke(typeof s === 'string' ? s : s?.path, size))
+    setResult(scoreAttempt(attempt.userStrokes, correct, size))
   }, [attempt])
 
   return result
