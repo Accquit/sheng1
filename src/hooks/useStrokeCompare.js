@@ -6,8 +6,13 @@ export function useStrokeCompare(attempt) {
 
   useEffect(() => {
     if (!attempt) return setResult(null)
-    // attempt.correctStrokes is now an array of median arrays [[x,y],...]
-    // attempt.canvasSize is the pixel size of the drawing canvas
+    console.log("[DEBUG] attempt received:", {
+      userStrokes: attempt.userStrokes?.length,
+      userStroke0len: attempt.userStrokes?.[0]?.length,
+      correctStrokes: attempt.correctStrokes?.length,
+      correctStroke0: attempt.correctStrokes?.[0],
+      canvasSize: attempt.canvasSize,
+    })
     const size = attempt.canvasSize || 260
     setResult(scoreAttempt(attempt.userStrokes, attempt.correctStrokes, size))
   }, [attempt])

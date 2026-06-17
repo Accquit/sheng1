@@ -2,21 +2,25 @@ import { useRef, useEffect, useState, useCallback } from "react"
 
 export function useCanvas(canvasRef) {
   const drawing = useRef(false)
-  const current = useRef([]) // points of current stroke
-  const [strokes, setStrokes] = useState([]) // completed strokes
+  const current = useRef([])       // points of current stroke in progress
+  const [strokes, setStrokes] = useState([]) // all completed strokes
 
   useEffect(() => {
+    // canvasRef.current may be null on first render if the canvas hasn't
+    // mounted yet (e.g. rendered conditionally). Re-run whenever the ref
+    // value changes by depending on a stable check: run every render but
+    // bail out immediately if canvas isn't ready.
     const canvas = canvasRef.current
     if (!canvas) return
 
     const ctx = canvas.getContext("2d")
     ctx.strokeStyle = "#C0392B"
-    ctx.lineWidth = 3
-    ctx.lineCap = "round"
-    ctx.lineJoin = "round"
+    ctx.lineWidth   = 3
+    ctx.lineCap     = "round"
+    ctx.lineJoin    = "round"
 
     const getPos = (e) => {
-      const r = canvas.getBoundingClientRect()
+      const r   = canvas.getBoundingClientRect()
       const src = e.touches ? e.touches[0] : e
       return { x: src.clientX - r.left, y: src.clientY - r.top }
     }
@@ -41,31 +45,36 @@ export function useCanvas(canvasRef) {
     const onEnd = () => {
       if (!drawing.current) return
       drawing.current = false
-      setStrokes(s => [...s, [...current.current]])
+      if (current.current.length > 1) {           // ignore single-point taps
+        setStrokes(s => [...s, [...current.current]])
+      }
       current.current = []
     }
 
-    canvas.addEventListener("mousedown", onStart)
-    canvas.addEventListener("mousemove", onMove)
-    canvas.addEventListener("mouseup", onEnd)
-    canvas.addEventListener("touchstart", onStart, {passive:false})
-    canvas.addEventListener("touchmove", onMove, {passive:false})
-    canvas.addEventListener("touchend", onEnd)
+    canvas.addEventListener("mousedown",  onStart)
+    canvas.addEventListener("mousemove",  onMove)
+    canvas.addEventListener("mouseup",    onEnd)
+    canvas.addEventListener("mouseleave", onEnd)   // end stroke if cursor leaves canvas
+    canvas.addEventListener("touchstart", onStart, { passive: false })
+    canvas.addEventListener("touchmove",  onMove,  { passive: false })
+    canvas.addEventListener("touchend",   onEnd)
 
     return () => {
-      canvas.removeEventListener("mousedown", onStart)
-      canvas.removeEventListener("mousemove", onMove)
-      canvas.removeEventListener("mouseup", onEnd)
+      canvas.removeEventListener("mousedown",  onStart)
+      canvas.removeEventListener("mousemove",  onMove)
+      canvas.removeEventListener("mouseup",    onEnd)
+      canvas.removeEventListener("mouseleave", onEnd)
       canvas.removeEventListener("touchstart", onStart)
-      canvas.removeEventListener("touchmove", onMove)
-      canvas.removeEventListener("touchend", onEnd)
+      canvas.removeEventListener("touchmove",  onMove)
+      canvas.removeEventListener("touchend",   onEnd)
     }
-  }, [])
+  }) // No dependency array — re-runs every render, bails if canvas not ready.
+     // This ensures listeners attach the moment the canvas mounts.
 
   const clear = useCallback(() => {
     const canvas = canvasRef.current
     if (canvas) {
-      canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height)
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height)
     }
     setStrokes([])
   }, [])

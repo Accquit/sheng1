@@ -56,6 +56,8 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
 
   const u = resample(userStroke,   32)
   const c = resample(correctPoints, 32)
+  console.log("u length:", u.length, "first:", u[0], "last:", u[u.length-1])
+  console.log("c length:", c.length, "first:", c[0], "last:", c[c.length-1])
 
   // Normalize both strokes (center + scale to unit bounding box).
   // This removes both placement and size bias — only shape matters.
