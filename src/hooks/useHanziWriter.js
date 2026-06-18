@@ -21,8 +21,8 @@ export function useHanziWriter(containerRef, character, size = 260) {
         padding: Math.floor(size * 0.06),
         showCharacter: false, // hide static char — only show animation
         showOutline: true,    // faint outline guide
-        strokeColor: "#1A1A1A",
-        outlineColor: "#E8E6E1",
+        strokeColor: "#C0BCB5", // Ghost stroke color (light gray)
+        outlineColor: "#F0EFEA", // Very faint background outline
         strokeAnimationSpeed: 0.8,
         delayBetweenStrokes: 400,
         onLoadCharDataError: () => {

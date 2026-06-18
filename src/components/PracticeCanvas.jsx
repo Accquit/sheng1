@@ -3,12 +3,10 @@ import { useHanziWriter } from "../hooks/useHanziWriter"
 import { useCanvas } from "../hooks/useCanvas"
 
 function getSize() {
-  // Canvas size: fit two side-by-side in the center panel + breathing room
   // Center panel ≈ viewport - 220 (left) - 280 (right) = remainder
-  // We want two canvases + gap to fill that, with max 260px each
   const available = window.innerWidth - 220 - 280 - 64 // 64 = padding
-  const half = Math.floor(available / 2)
-  return Math.min(Math.max(half, 180), 260)
+  // With only one overlaid canvas, we can allow it to be slightly larger, up to 320px
+  return Math.min(Math.max(available, 220), 320)
 }
 
 export default function PracticeCanvas({ char, onSubmit }) {
@@ -100,46 +98,30 @@ export default function PracticeCanvas({ char, onSubmit }) {
         <div style={{ fontSize: 11, color: "var(--text-3)" }}>{char.meaning}</div>
       </div>
 
-      {/* Labels */}
-      <div style={{ display: "flex", gap: 12, width: SIZE * 2 + 12, flexShrink: 0 }}>
-        <div style={{ width: SIZE, fontSize: 11, color: "var(--text-3)", textAlign: "center" }}>Reference</div>
-        <div style={{ width: SIZE, fontSize: 11, color: "var(--text-3)", textAlign: "center" }}>Your turn</div>
-      </div>
-
-      {/* Side-by-side canvases */}
-      <div style={{ display: "flex", gap: 12, flexShrink: 0 }}>
-        {/* Reference — HanziWriter */}
-        <div style={{
-          width: SIZE, height: SIZE,
-          border: "1px solid var(--border)",
-          borderRadius: "var(--r-sm)",
-          background: "var(--canvas-bg)",
-          flexShrink: 0,
-          overflow: "hidden",
-        }}>
-          <div ref={hwRef} style={{ width: SIZE, height: SIZE }} />
-        </div>
-
-        {/* Drawing canvas */}
-        <div style={{
-          position: "relative",
-          width: SIZE, height: SIZE,
-          border: "1px solid var(--border)",
-          borderRadius: "var(--r-sm)",
-          background: "var(--canvas-bg)",
-          flexShrink: 0,
-        }}>
-          <canvas
-            ref={ghostRef}
-            width={SIZE} height={SIZE}
-            style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", borderRadius: "var(--r-sm)" }}
-          />
-          <canvas
-            ref={canvasRef}
-            width={SIZE} height={SIZE}
-            style={{ display: "block", background: "transparent", cursor: "crosshair", borderRadius: "var(--r-sm)", position: "relative" }}
-          />
-        </div>
+      {/* Overlaid canvas container */}
+      <div style={{
+        position: "relative",
+        width: SIZE, height: SIZE,
+        border: "1px solid var(--border)",
+        borderRadius: "var(--r-sm)",
+        background: "var(--canvas-bg)",
+        flexShrink: 0,
+        overflow: "hidden",
+      }}>
+        <canvas
+          ref={ghostRef}
+          width={SIZE} height={SIZE}
+          style={{ position: "absolute", top: 0, left: 0, pointerEvents: "none", borderRadius: "var(--r-sm)" }}
+        />
+        <div
+          ref={hwRef}
+          style={{ position: "absolute", top: 0, left: 0, width: SIZE, height: SIZE, pointerEvents: "none" }}
+        />
+        <canvas
+          ref={canvasRef}
+          width={SIZE} height={SIZE}
+          style={{ position: "absolute", top: 0, left: 0, display: "block", background: "transparent", cursor: "crosshair", borderRadius: "var(--r-sm)" }}
+        />
       </div>
 
       {/* Controls */}
