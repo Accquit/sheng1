@@ -16,7 +16,7 @@ export function useCanvas(canvasRef) {
 
     const ctx = canvas.getContext("2d")
     ctx.strokeStyle = "#C0392B"
-    ctx.lineWidth   = 3
+    ctx.lineWidth   = 18 // Thick brush to fill the ghost marks neatly
     ctx.lineCap     = "round"
     ctx.lineJoin    = "round"
 
