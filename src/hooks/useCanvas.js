@@ -52,6 +52,11 @@ export function useCanvas(canvasRef) {
         setStrokes(newStrokes)
       }
       current.current = []
+      
+      // Instantly clear the messy red line from the screen.
+      // We saved the data in strokesRef, but visually we want it gone
+      // so we can show the perfect HanziWriter stroke instead.
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
     }
 
     canvas.addEventListener("mousedown",  onStart)

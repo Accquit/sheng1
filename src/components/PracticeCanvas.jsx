@@ -23,7 +23,7 @@ export default function PracticeCanvas({ char, onSubmit }) {
     return () => window.removeEventListener("resize", onResize)
   }, [])
 
-  const { replay, getStrokes } = useHanziWriter(hwRef, char?.char, SIZE)
+  const { replay, getStrokes, animateStroke, hideCharacter } = useHanziWriter(hwRef, char?.char, SIZE)
   const { strokesRef, clear }  = useCanvas(canvasRef)
 
   // fade + reset on character change
@@ -39,6 +39,15 @@ export default function PracticeCanvas({ char, onSubmit }) {
     }, 150)
     return () => clearTimeout(t)
   }, [char?.char])
+
+  // Animate the perfect stroke into place right after the user draws it!
+  // This makes the ghost "become normal" and fills it accurately.
+  useEffect(() => {
+    if (strokes.length > 0) {
+      const strokeIndex = strokes.length - 1
+      animateStroke(strokeIndex)
+    }
+  }, [strokes.length])
 
   // draw grid + ghost guide on drawing canvas
   useEffect(() => {
@@ -127,7 +136,7 @@ export default function PracticeCanvas({ char, onSubmit }) {
       {/* Controls */}
       <div style={{ display: "flex", gap: "var(--s3)", flexShrink: 0 }}>
         <Btn onClick={replay}>↺ Replay</Btn>
-        <Btn onClick={clear}>✕ Clear</Btn>
+        <Btn onClick={() => { clear(); hideCharacter() }}>✕ Clear</Btn>
         <Btn onClick={handleSubmit} primary>Check →</Btn>
       </div>
     </div>

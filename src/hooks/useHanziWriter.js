@@ -50,5 +50,15 @@ export function useHanziWriter(containerRef, character, size = 260) {
     return strokes.map(s => (s.points || []).map(p => [p.x, p.y]))
   }
 
-  return { replay, getStrokes }
+  const animateStroke = (strokeNum) => {
+    writerRef.current?.animateStroke(strokeNum, {
+      strokeAnimationSpeed: 2 // Make it snap in fast
+    })
+  }
+
+  const hideCharacter = () => {
+    writerRef.current?.hideCharacter()
+  }
+
+  return { replay, getStrokes, animateStroke, hideCharacter }
 }
