@@ -60,5 +60,13 @@ export function useHanziWriter(containerRef, character, size = 260) {
     writerRef.current?.hideCharacter()
   }
 
-  return { replay, getStrokes, animateStroke, hideCharacter }
+  const loopAnimation = () => {
+    writerRef.current?.loopCharacterAnimation()
+  }
+
+  const stopAnimation = () => {
+    writerRef.current?.cancelAnimation()
+  }
+
+  return { replay, getStrokes, animateStroke, hideCharacter, loopAnimation, stopAnimation }
 }
