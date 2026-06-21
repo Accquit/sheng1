@@ -42,3 +42,13 @@ export function strokeDirection(points) {
   if (d < 0.001) return {x:0,y:0}
   return {x:(e.x-s.x)/d, y:(e.y-s.y)/d}
 }
+
+/**
+ * Return the approximate midpoint of a stroke by interpolating the resampled
+ * path at the median index. Useful for placing direction arrows on the canvas.
+ */
+export function getStrokeMidpoint(points) {
+  if (!points || points.length === 0) return { x: 0, y: 0 }
+  const mid = Math.floor(points.length / 2)
+  return { x: points[mid].x, y: points[mid].y }
+}
