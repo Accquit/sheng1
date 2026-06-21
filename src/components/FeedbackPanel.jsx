@@ -64,6 +64,10 @@ export default function FeedbackPanel({ attempt }) {
         }}
       />
 
+      {result && (
+        <OverallScore overall={result.overall} />
+      )}
+
       <div>
         <div style={{ fontSize: 11, color: "var(--text-3)", marginBottom: "var(--s2)" }}>
           Per stroke
@@ -77,6 +81,32 @@ export default function FeedbackPanel({ attempt }) {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+function grade(score) {
+  if (score >= 0.9) return { label: "S", color: "#7C3AED" }
+  if (score >= 0.75) return { label: "A", color: "#059669" }
+  if (score >= 0.6)  return { label: "B", color: "#0284C7" }
+  if (score >= 0.4)  return { label: "C", color: "#D97706" }
+  return                      { label: "F", color: "#DC2626" }
+}
+
+function OverallScore({ overall }) {
+  const pct = Math.round((overall ?? 0) * 100)
+  const { label, color } = grade(overall ?? 0)
+  return (
+    <div style={{
+      display: "flex", alignItems: "center", justifyContent: "space-between",
+      padding: "6px 10px",
+      background: "var(--surface)",
+      borderRadius: "var(--r-sm)",
+      border: "1px solid var(--border)",
+    }}>
+      <span style={{ fontSize: 11, color: "var(--text-2)" }}>Overall</span>
+      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--text-1)" }}>{pct}%</span>
+      <span style={{ fontSize: 14, fontWeight: 700, color, minWidth: 18, textAlign: "center" }}>{label}</span>
     </div>
   )
 }
