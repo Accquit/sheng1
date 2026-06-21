@@ -1,6 +1,9 @@
 // Euclidean distance between two points
 export const dist = (a, b) => Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2)
 
+// Clamp a value between min and max
+export const clamp = (val, min, max) => Math.max(min, Math.min(max, val))
+
 // Resample a stroke to n evenly-spaced points
 export function resample(points, n = 32) {
   if (points.length < 2) return points

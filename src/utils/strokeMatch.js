@@ -1,4 +1,4 @@
-import { resample, strokeDirection, dist } from "./geometry"
+import { resample, strokeDirection, dist, clamp } from "./geometry"
 
 /**
  * Convert HanziWriter stroke.points ([{x,y},...] or [[x,y],...]) in 0–900 space
@@ -72,13 +72,14 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   const dot = du.x * dc.x + du.y * dc.y // [-1, 1]
   const dirSc = (dot + 1) / 2            // [0, 1]
 
+  const rawScore = posSc * 0.4 + dirSc * 0.6
   return {
     position:  posSc,
     direction: dirSc,
     reversed:  dot < -0.4,
     // Direction weighted higher — that's what beginners get wrong.
     // Shape accuracy is secondary once direction is correct.
-    score:     posSc * 0.4 + dirSc * 0.6,
+    score:     clamp(rawScore, 0, 1),
   }
 }
 
