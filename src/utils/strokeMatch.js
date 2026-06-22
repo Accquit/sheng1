@@ -47,11 +47,12 @@ function normalizeStroke(points) {
 /**
  * Score a single user stroke against the reference median.
  * Both are arrays of {x, y} in the same screen-space.
- * Returns { position, direction, reversed, score } all 0–1.
+ * Returns { position, direction, avgDist, reversed, score } all 0–1
+ * (avgDist is in normalized [-1,1] space for diagnostics).
  */
 export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   if (!userStroke?.length || !correctPoints?.length) {
-    return { position: 0, direction: 0, reversed: false, score: 0 }
+    return { position: 0, direction: 0, avgDist: Infinity, reversed: false, score: 0 }
   }
 
   const u = resample(userStroke,   32)
@@ -62,9 +63,10 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   const uN = normalizeStroke(u)
   const cN = normalizeStroke(c)
 
-  // Position score: avgDist in normalized [-1,1] space; tolerance is 0.3
+  // Position score: exponential falloff gives gentler penalty for near-misses
+  // compared to the old hard linear cutoff at tolerance 0.3.
   const avgDist = uN.reduce((sum, p, i) => sum + dist(p, cN[i]), 0) / 32
-  const posSc   = Math.max(0, 1 - avgDist / 0.3)
+  const posSc   = clamp(Math.exp(-avgDist / 0.25), 0, 1)
 
   // Direction score: cosine similarity of overall stroke direction
   const du  = strokeDirection(u)
@@ -72,13 +74,15 @@ export function scoreStroke(userStroke, correctPoints, canvasSize = 260) {
   const dot = du.x * dc.x + du.y * dc.y // [-1, 1]
   const dirSc = (dot + 1) / 2            // [0, 1]
 
-  const rawScore = posSc * 0.4 + dirSc * 0.6
+  // Weights: direction 55%, shape 45%.
+  // Direction is still the primary signal but shape gets slightly more say
+  // now that the position score curve is smoother.
+  const rawScore = posSc * 0.45 + dirSc * 0.55
   return {
     position:  posSc,
     direction: dirSc,
+    avgDist,
     reversed:  dot < -0.4,
-    // Direction weighted higher — that's what beginners get wrong.
-    // Shape accuracy is secondary once direction is correct.
     score:     clamp(rawScore, 0, 1),
   }
 }
