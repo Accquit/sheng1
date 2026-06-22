@@ -27,4 +27,25 @@
   --s6: 32px;
   --s7: 48px;
   --s8: 64px;
+
+  /* Transition speed tokens for consistent interactive animation */
+  --t-fast:   80ms ease;
+  --t-normal: 150ms ease;
+  --t-slow:   300ms ease;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141413;
+    --surface: #1E1D1B;
+    --border: #2E2C28;
+    --text-1: #EDEBE6;
+    --text-2: #8A8880;
+    --text-3: #4A4845;
+    --accent: #D4C5A9;
+    --stroke-correct: #D4C5A9;
+    --stroke-user: #E05C4B;
+    --stroke-overlap: #3EBD7A;
+    --canvas-bg: #181715;
+  }
 }
